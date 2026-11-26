@@ -659,6 +659,7 @@
         </div>
         <div class="sticker-board" id="stickerBoard"></div>
         <p class="sticker-note" id="stickerNote"></p>
+        <p class="sticker-note" id="stickerStars"></p>
         <button class="btn-pill hidden" id="newStickerBtn" type="button" style="margin-top:8px">🔄 새 스티커판 시작</button>
       </div>
 
@@ -681,7 +682,7 @@
           <button class="btn-pill hidden" id="randomDoneBtn" type="button">다 했어요 ⭐</button>
           <button class="btn-pill ghost hidden" id="randomUndoBtn" type="button">다시 할래요</button>
         </div>
-        <div class="random-foot">모은 칭찬 별 <b id="randomStars">⭐ 0개</b></div>
+        <div class="random-foot"><span id="randomFootLabel">모은 칭찬 별</span> <b id="randomStars">⭐ 0개</b></div>
       </div>
     </div>
 
@@ -1181,13 +1182,16 @@
     const PLAY_MAX_TOPIC = 40;
     const PLAY_AGE_BANDS = ["만 2~3세", "만 4~5세", "만 6~7세", "만 8~9세"];
     const DEFAULT_PLAY_AGE = "만 4~5세";
+    /* 예시 주제 칩 — 과학만이 아니라 수학·인성·예술·동화·자연까지 골고루 */
     const PLAY_CHIPS = [
-      { label:"🌋 화산과 지구", topic:"화산 폭발" },
-      { label:"🧲 자석 실험", topic:"자석" },
-      { label:"🦕 공룡", topic:"공룡" },
-      { label:"🌌 별과 우주", topic:"우주 별자리" },
-      { label:"🌱 씨앗과 식물", topic:"씨앗과 식물" },
-      { label:"💧 물과 얼음", topic:"물과 얼음" }
+      { label:"🌋 화산과 지구", topic:"화산 폭발", kind:"과학" },
+      { label:"🦕 공룡", topic:"공룡", kind:"자연" },
+      { label:"🌌 별과 우주", topic:"우주 별자리", kind:"과학" },
+      { label:"🔢 숫자 놀이", topic:"숫자 놀이", kind:"수학" },
+      { label:"💖 마음과 감정", topic:"마음과 감정", kind:"인성" },
+      { label:"🎨 색깔과 미술", topic:"색깔과 미술", kind:"예술" },
+      { label:"🐉 옛이야기·상상", topic:"옛이야기 상상", kind:"동화" },
+      { label:"🌳 계절과 자연", topic:"계절과 자연", kind:"자연" }
     ];
 
     /* 오프라인 놀이 사전 (play_data.js — build.py 가 여기에 넣는다) */
@@ -1457,6 +1461,35 @@
           { emoji:"🧺", title:"채소 가게 놀이", materials:"채소나 채소 그림, 바구니, 종이 돈",
             how:"채소를 진열하고 손님과 점원이 되어 사고팔아요. 무게나 개수를 세어 값을 정해요.",
             effect:"물건을 사고파는 말을 익혀요.", talk:"오늘은 어떤 채소를 사 갈까?" }
+        ] },
+      { id:"art", name:"색깔과 미술",
+        keys:["색깔","색","미술","그림","그리기","물감","크레파스","색연필","붓","점토","찰흙","도화지","색종이","콜라주","만들기","전시"],
+        plays:[
+          { emoji:"🎨", title:"두 색 섞어 새 색 만들기", materials:"물감(빨강·노랑·파랑), 종이컵, 붓, 도화지",
+            how:"컵에 두 색을 조금씩 섞어 새 색을 만들어요. 만든 색마다 이름을 지어 종이에 발라 보고 이름표를 붙여요.",
+            effect:"색이 섞이는 원리를 놀이로 익혀요.", talk:"이 색은 어떤 맛이 날 것 같아?" },
+          { emoji:"🖌️", title:"집 안 색깔 사냥", materials:"없음(집 안), 색종이 조각",
+            how:"색종이 하나를 골라 그 색과 같은 물건을 집 안에서 5가지 찾아와요. 다 모으면 색깔별로 늘어놓고 세어 봐요.",
+            effect:"색을 구별하고 분류하는 힘을 길러요.", talk:"이 색은 어디에서 제일 많이 보일까?" },
+          { emoji:"🖐️", title:"손바닥 도장 그림", materials:"도화지, 물감이나 잉크, 물티슈",
+            how:"손바닥에 물감을 묻혀 종이에 찍고, 손가락으로 다리를 그려 동물을 만들어요. 여러 번 찍어 가족을 만들어요.",
+            effect:"내 몸으로 만드는 미술을 즐겨요.", talk:"이 손도장은 어떤 동물일까?" },
+          { emoji:"🖼️", title:"우리 집 작은 미술관", materials:"그린 그림 몇 장, 집게나 테이프, 이름표 종이",
+            how:"그린 그림을 벽에 걸고 이름표를 붙여요. 아이가 해설사가 되어 그림 이야기를 들려줘요.",
+            effect:"자기 표현을 말로 소개하는 자신감을 키워요.", talk:"이 그림에서 제일 자랑하고 싶은 곳은?" }
+        ] },
+      { id:"story", name:"옛이야기와 상상",
+        keys:["옛이야기","이야기","동화","상상","전래","해와달","호랑이","도깨비","공주","왕자","마법","요정","거인","늑대","토끼","이야기꾼","결말"],
+        plays:[
+          { emoji:"🎭", title:"옛이야기 인형극", materials:"양말이나 종이 인형, 이불(막), 손전등",
+            how:"이불을 막처럼 세우고 양말 인형으로 이야기를 다시 해 봐요. 아이가 주인공 목소리를 맡아요.",
+            effect:"이야기 흐름과 인물의 마음을 말로 표현해요.", talk:"주인공은 왜 그렇게 했을까?" },
+          { emoji:"✍️", title:"결말 바꿔 쓰기", materials:"종이, 크레파스",
+            how:"책의 마지막 장면을 다시 그려요. '만약 여기서 끝나지 않았다면?' 하고 아이에게 물어 새 결말을 만들어요.",
+            effect:"상상력과 이야기 구성력을 키워요.", talk:"네 결말에서는 누가 제일 놀랐을까?" },
+          { emoji:"🔮", title:"이야기 속 물건 상상하기", materials:"없음 또는 그림카드 몇 장",
+            how:"이야기에 나온 신기한 물건을 하나 골라, 그 물건을 갖게 되면 무엇을 할지 말해요. 그림으로도 그려 봐요.",
+            effect:"이야기에서 낱말과 뜻을 넓혀요.", talk:"이 물건을 하루만 쓸 수 있다면 뭐 할래?" }
         ] }
     ];
 
@@ -1838,7 +1871,7 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
         const r = rnd[k];
         if (!r || typeof r !== "object" || typeof r.task !== "string" || !r.task.trim()) return;
-        s.random[k] = { task: r.task.slice(0, 12), done: !!r.done };
+        s.random[k] = { task: r.task.slice(0, 12), done: !!r.done, rewarded: !!r.rewarded };
       });
 
       /* 🪄 책 주제 놀이 추천 — 오늘의 주제·추천 결과·놀이 미션 */
@@ -1858,7 +1891,7 @@
           plays: plays,
           mission: (m && cleanLine(m.title, 40)) ? {
             title: cleanLine(m.title, 40), emoji: cleanEmoji(m.emoji || "🪄"),
-            topic: cleanLine(m.topic || topic, PLAY_MAX_TOPIC), done: !!m.done
+            topic: cleanLine(m.topic || topic, PLAY_MAX_TOPIC), done: !!m.done, rewarded: !!m.rewarded
           } : null
         };
       });
@@ -2332,6 +2365,10 @@
       byId("stickerNote").textContent = state.stickerDone
         ? "🎉 스티커판을 다 채웠어요! 아래 소원 쿠폰을 확인해 보세요."
         : (filled >= cells ? "🎉 다 채웠어요!" : `매일 루틴을 끝내면 스티커가 한 칸씩 붙어요 · ${cells - filled}칸 남았어요`);
+      const stStars = byId("stickerStars");
+      if (stStars) {
+        stStars.textContent = `⭐ 모은 칭찬 별 ${state.stars || 0}개 · 랜덤데이·놀이 미션을 마치면 별이 하나 더 붙어요`;
+      }
     }
 
     /* ───────── 루틴 체크 ───────── */
@@ -2413,6 +2450,45 @@
       return true;
     }
     function allTiles() { return state.tiles.length === 30 && state.tiles.every(Boolean); }
+
+    /* ───────── 미션 보상 — 보상판에 맞춰 준다 ─────────
+       ⭐ 칭찬스티커판 → 칭찬 별 1개 / 🧩 퍼즐보드 → 퍼즐 조각 1조각(남은 조각이 있을 때)
+       랜덤데이·놀이 미션 각각 하루 한 번씩만(같은 미션에서 중복 없음) */
+    function isStickerBoard() { return cfg.reward === "sticker"; }
+    function doneBtnLabel() { return isStickerBoard() ? "다 했어요 ⭐" : "다 했어요 🧩"; }
+    function missionBtnLabel(current) {
+      return current ? "오늘 미션으로 정했어요 ✓" : (isStickerBoard() ? "오늘 미션으로 하기 ⭐" : "오늘 미션으로 하기 🧩");
+    }
+    function puzzleCount() { return state.tiles.filter(Boolean).length; }
+    function rewardFootLabel() { return isStickerBoard() ? "모은 칭찬 별" : "맞춘 퍼즐 조각"; }
+    function rewardFootValue() {
+      return isStickerBoard() ? `⭐ ${state.stars || 0}개` : `🧩 ${puzzleCount()} / 30조각`;
+    }
+    function rewardDoneLine() {
+      return isStickerBoard()
+        ? `칭찬 별 ⭐ ${state.stars || 0}개를 모았어요`
+        : `퍼즐 조각 🧩 ${puzzleCount()} / 30을 맞췄어요`;
+    }
+    /* 보상을 실제로 적용한다. 돌려주는 값: { kind:"star"|"puzzle"|"none", text } */
+    function grantMissionReward() {
+      if (isStickerBoard()) {
+        state.stars = (state.stars || 0) + 1;
+        return { kind:"star", text:`⭐ 칭찬 별 1개를 받았어요! (모은 별 ${state.stars}개)` };
+      }
+      const closed = [];
+      for (let i = 0; i < state.tiles.length; i++) if (!state.tiles[i]) closed.push(i);
+      if (!closed.length) {
+        state.stars = (state.stars || 0) + 1;
+        return { kind:"star", text:`🧩 퍼즐은 다 맞췄어요! 대신 칭찬 별 1개를 받았어요 (모은 별 ${state.stars}개)` };
+      }
+      const idx = closed[Math.floor(Math.random() * closed.length)];
+      state.tiles[idx] = true;
+      return { kind:"puzzle", text:`🧩 퍼즐 조각 1개 획득! (${puzzleCount()} / 30조각)` };
+    }
+    /* 퍼즐을 다 맞추면 도감 배지 + 쿠폰 (미션 보상으로 마지막 조각이 열렸을 때도) */
+    function afterMissionReward(r) {
+      if (r && r.kind === "puzzle" && allTiles()) completePuzzle();
+    }
 
     /* ───────── 칭찬 스티커판 ───────── */
     function addStickerToday() {
@@ -3106,7 +3182,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "play-do" + (current ? " on" : "");
-      btn.textContent = current ? "오늘 미션으로 정했어요 ✓" : "오늘 미션으로 하기 ⭐";
+      btn.textContent = missionBtnLabel(current);
       btn.disabled = !!current;
       btn.onclick = function () { setPlayMission(i); };
       card.appendChild(btn);
@@ -3133,7 +3209,7 @@
       nm.className = "pm-title"; nm.textContent = m.title;
       const sub = document.createElement("div");
       sub.className = "pm-sub";
-      sub.textContent = m.done ? `칭찬 별 ⭐ ${starsToday()}개를 모았어요` : `'${m.topic}' 책으로 고른 놀이예요`;
+      sub.textContent = m.done ? rewardDoneLine() : `'${m.topic}' 책으로 고른 놀이예요`;
       body.appendChild(kick); body.appendChild(nm); body.appendChild(sub);
       top.appendChild(em); top.appendChild(body);
       box.appendChild(top);
@@ -3142,7 +3218,7 @@
       btns.className = "pm-btns";
       if (!m.done) {
         const ok = document.createElement("button");
-        ok.type = "button"; ok.className = "pm-done"; ok.textContent = "다 했어요 ⭐";
+        ok.type = "button"; ok.className = "pm-done"; ok.textContent = doneBtnLabel();
         ok.onclick = function () { setPlayMissionDone(true); };
         btns.appendChild(ok);
       }
@@ -3212,7 +3288,7 @@
       const row = state.plays[todayKey()];
       if (!row || !row.plays[i]) { toast("먼저 놀이를 추천받아 주세요 🙂"); return false; }
       const p = row.plays[i];
-      row.mission = { title: p.title, emoji: p.emoji || "🪄", topic: row.topic, done: false };
+      row.mission = { title: p.title, emoji: p.emoji || "🪄", topic: row.topic, done: false, rewarded: false };
       save();
       renderPlays();
       chime(false);
@@ -3224,13 +3300,21 @@
     function setPlayMissionDone(done) {
       const row = state.plays[todayKey()];
       if (!row || !row.mission) { toast("먼저 놀이 카드에서 '오늘 미션으로 하기'를 눌러 주세요 🙂"); return false; }
+      const was = !!row.mission.done;
       row.mission.done = !!done;
-      if (done) {
-        state.stars = (state.stars || 0) + 1;
+      if (done && !was) {
+        if (row.mission.rewarded) {
+          save(); render();
+          toast("오늘 이 놀이 미션은 이미 보상을 받았어요 🙂");
+          return true;
+        }
+        row.mission.rewarded = true;
+        const r = grantMissionReward();
         save(); render();
         chime(true); confetti();
         speak(tpl(`우와, ${row.mission.title} 놀이 잘했네! 정말 최고야!`));
-        toast(`⭐ 놀이 미션 성공! 칭찬 별을 하나 받았어요 (모은 별 ${state.stars}개)`);
+        toast(r.text);
+        afterMissionReward(r);
       } else { save(); render(); }
       return true;
     }
@@ -3357,13 +3441,21 @@
       const k = todayKey();
       const cur = state.random[k];
       if (!cur) { toast("먼저 🎲 뽑기를 눌러 주세요 🙂"); return false; }
+      const was = !!cur.done;
       cur.done = !!done;
-      if (done) {
-        state.stars = (state.stars || 0) + 1;
+      if (done && !was) {
+        if (cur.rewarded) {
+          save(); render();
+          toast("오늘 랜덤데이는 이미 보상을 받았어요 🙂");
+          return true;
+        }
+        cur.rewarded = true;
+        const r = grantMissionReward();
         save(); render();
         chime(true); confetti();
         speak(tpl(`우와, ${cur.task} 잘했네! 정말 최고야!`));
-        toast(`⭐ 랜덤데이 성공! 칭찬 별을 하나 받았어요 (모은 별 ${state.stars}개)`);
+        toast(r.text);
+        afterMissionReward(r);
       } else { save(); render(); }
       return true;
     }
@@ -3404,9 +3496,14 @@
         btn.disabled = true;
         doneBtn.classList.add("hidden");
         undoBtn.classList.remove("hidden");
-        label.textContent = `✅ 오늘 미션 성공! 모은 칭찬 별 ⭐ ${starsToday()}개`;
+        label.textContent = isStickerBoard()
+          ? `✅ 오늘 미션 성공! 모은 칭찬 별 ⭐ ${starsToday()}개`
+          : `✅ 오늘 미션 성공! 맞춘 퍼즐 조각 🧩 ${puzzleCount()} / 30`;
       }
-      byId("randomStars").textContent = `⭐ ${starsToday()}개`;
+      doneBtn.textContent = doneBtnLabel();
+      const footLabel = byId("randomFootLabel");
+      if (footLabel) footLabel.textContent = rewardFootLabel();
+      byId("randomStars").textContent = rewardFootValue();
       byId("randomCount").textContent = `${(cfg.randomList || []).length}개 후보`;
     }
 
